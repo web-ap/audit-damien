@@ -60,23 +60,28 @@
             cursor: pointer;
             border-radius: 50%;
         }
+
+        /* Styling for the Roadmap cards */
+        .roadmap-card {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+        .step-list li {
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        .step-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #4F46E5;
+            font-weight: bold;
+        }
     </style>
     <!-- Chosen Palette: Warm Professional. Background: Slate-50/White. Primary: Indigo-600. Secondary: Slate-600. Accents: Emerald (Success), Rose (Alert). -->
-    <!-- Application Structure Plan: Dashboard-style SPA. 
-         1. Header: Meta-data and global summary.
-         2. Navigation: Tabs for logical progression (Context -> Solution/Architecture -> Deep Dive Agents -> Financial Impact).
-         3. 'Context' Tab: Interactive comparison cards (Before/Now/Future) to visualize the problem.
-         4. 'Architecture' Tab: Interactive Flow diagram using HTML/CSS Grid to show the 3 levels and data flow.
-         5. 'Agents' Tab: Detailed cards for the 3 agents with 'Simulation' mockups to show utility.
-         6. 'Financials' Tab: Dynamic calculator allowing user to adjust consultant/client numbers and see API cost impact via Chart.js, now with model selection and phase breakdown.
-         Reasoning: Allows linear reading (Problem -> Solution -> Cost) or non-linear exploration. Prioritizes understanding complex flows and abstract costs visually. -->
-    <!-- Visualization & Content Choices: 
-         1. Context: Comparison Cards (HTML/CSS) -> Goal: Inform/Contrast. Justification: Text alone is dry; side-by-side reveals the 'pain' vs 'gain'.
-         2. Architecture: CSS Grid Layout -> Goal: Organize/Explain. Justification: Shows hierarchy (Damien -> Consultants -> Clients) clearly without static images.
-         3. Agents: Feature Lists & Mock Chat UI -> Goal: Inform/Engage. Justification: Shows *how* it works, not just *what* it is.
-         4. Financials: Interactive Line & Bar Charts (Chart.js) -> Goal: Analyze/Project. Justification: Static tables don't allow "what-if" scenarios. Real-time calculation builds confidence in the budget. Enhanced with model choice and phase breakdown for clear chiffrage.
-         Library: Chart.js for canvas rendering. No SVG/Mermaid. -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans leading-relaxed selection:bg-indigo-100 selection:text-indigo-800">
 
@@ -90,20 +95,18 @@
                     <h1 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Système Centralisé d'Audit IA</h1>
                     <p class="text-slate-500 mt-2 text-lg">Synergies Partners • Client: Damien VALLI • 28 Nov 2025</p>
                 </div>
-                <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100 max-w-md">
-                    <p class="text-sm font-semibold text-indigo-600 uppercase tracking-wider mb-1">Recommandation Stratégique</p>
-                    <p class="text-sm text-slate-600">Une plateforme à 3 niveaux intégrant 3 agents IA spécialisés pour sécuriser les données, autonomiser les consultants et servir les TPE 24/7.</p>
-                </div>
             </div>
         </header>
 
         <!-- Navigation -->
         <nav class="mb-8 sticky top-0 z-50 bg-slate-50/95 backdrop-blur py-2 border-b border-slate-200">
             <div class="flex space-x-1 md:space-x-4 overflow-x-auto pb-2 md:pb-0 no-scrollbar" id="nav-tabs">
-                <button onclick="switchTab('context')" id="tab-context" class="tab-btn px-4 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-md">Contexte & Enjeux</button>
+                <button onclick="switchTab('context')" id="tab-context" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Contexte & Enjeux</button>
                 <button onclick="switchTab('architecture')" id="tab-architecture" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Architecture Cible</button>
                 <button onclick="switchTab('agents')" id="tab-agents" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Les 3 Agents IA</button>
                 <button onclick="switchTab('finance')" id="tab-finance" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Simulation Financière</button>
+                <!-- NEW TAB: Roadmap -->
+                <button onclick="switchTab('actions')" id="tab-actions" class="tab-btn px-4 py-2 rounded-md text-sm font-medium bg-indigo-600 text-white shadow-md transition-colors">Feuille de Route</button>
             </div>
         </nav>
 
@@ -111,7 +114,7 @@
         <main class="flex-grow">
 
             <!-- TAB 1: CONTEXTE -->
-            <section id="context" class="tab-content active">
+            <section id="context" class="tab-content">
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6">
                     <h2 class="text-2xl font-bold text-slate-900 mb-4">Diagnostic de la Situation</h2>
                     <p class="text-slate-600 mb-6 max-w-3xl">
@@ -347,7 +350,7 @@
                             <div class="p-6 border-b border-slate-100 bg-indigo-50 rounded-t-xl">
                                 <div class="absolute top-0 right-0 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-bl">PHASE 2</div>
                                 <div class="text-3xl mb-3">💬</div>
-                                <h3 class="text-xl font-bold text-indigo-900">3. Assistant TPE</h3>
+                            <h3 class="text-xl font-bold text-indigo-900">3. Assistant TPE</h3>
                                 <p class="text-sm text-indigo-700 font-medium">Support 24/7 & Fidélisation</p>
                             </div>
                             <div class="p-6 flex-grow">
@@ -442,17 +445,31 @@
                         <div class="bg-indigo-900 text-white p-6 rounded-xl shadow-lg">
                             <h3 class="text-lg font-bold mb-4 border-b border-indigo-700 pb-2">Estimation Coût API (<span id="phase-label">Phase 1</span>)</h3>
                             
+                            <!-- Main Monthly / Yearly -->
                             <div class="flex justify-between items-end mb-2">
-                                <span class="text-indigo-200 text-sm">Coût Mensuel</span>
+                                <span class="text-indigo-200 text-sm">Coût Mensuel Total</span>
                                 <span class="text-3xl font-bold" id="res-monthly">45 $</span>
                             </div>
                             <div class="flex justify-between items-end mb-6">
-                                <span class="text-indigo-200 text-sm">Coût Annuel</span>
+                                <span class="text-indigo-200 text-sm">Coût Annuel Total</span>
                                 <span class="text-xl font-semibold" id="res-yearly">550 $</span>
                             </div>
 
-                            <div class="bg-indigo-800/50 p-3 rounded text-xs text-indigo-200">
-                                <p class="mb-1">Budget Recommandé (Marge x2) :</p>
+                            <!-- Unit Costs -->
+                            <div class="grid grid-cols-2 gap-3 mb-6">
+                                <div class="bg-indigo-800/50 p-3 rounded">
+                                    <p class="text-indigo-200 text-xs mb-1">Coût par TPE / Mois</p>
+                                    <p class="font-bold text-white text-base" id="res-cost-tpe">0.15 $</p>
+                                </div>
+                                <div class="bg-indigo-800/50 p-3 rounded">
+                                    <p class="text-indigo-200 text-xs mb-1">Coût par Consultant / Mois</p>
+                                    <p class="font-bold text-white text-base" id="res-cost-consultant">0.23 $</p>
+                                </div>
+                            </div>
+
+                            <!-- Recommended Budget -->
+                            <div class="bg-indigo-800/50 p-3 rounded text-xs text-indigo-200 border border-indigo-700">
+                                <p class="mb-1">Budget Mensuel Recommandé (Marge x2.2) :</p>
                                 <p class="font-bold text-white text-base" id="res-budget">100 - 240 $/mois</p>
                             </div>
                         </div>
@@ -482,11 +499,81 @@
                 </div>
             </section>
 
+            <!-- NEW TAB 5: FEUILLE DE ROUTE / NEXT ACTIONS -->
+            <section id="actions" class="tab-content active">
+                <div class="space-y-8">
+                    
+                    <h2 class="text-3xl font-bold text-slate-900 mb-4 border-b pb-2">Feuille de Route : Prochaines Actions et Phases</h2>
+                    <p class="text-slate-600 max-w-4xl">
+                        Cette feuille de route dissocie les étapes pour minimiser l'investissement initial tout en sécurisant rapidement la donnée (Phase 1). La Phase 2 représente le déploiement complet et l'automatisation.
+                    </p>
+
+                    <!-- Phase 1: Securing the Foundation -->
+                    <div class="roadmap-card border-l-8 border-emerald-500">
+                        <h3 class="text-xl font-bold text-emerald-800 mb-3 flex items-center gap-2">
+                            <span class="text-3xl">🚀</span> Phase 1 - MVP (Audit Optimisé)
+                            <span class="ml-auto text-sm font-semibold text-white bg-emerald-500 px-3 py-1 rounded-full">Priorité</span>
+                        </h3>
+                        <p class="text-slate-600 mb-4 font-medium">Objectif : Sécuriser la donnée et obtenir une visibilité complète sur 100% des audits.</p>
+                        <ul class="step-list text-sm space-y-3 pl-0 text-slate-700">
+                            <li><span class="font-bold text-slate-900">Agent d'Audit (GPT) actuel :</span> Maintenu tel quel pour un démarrage rapide.</li>
+                            <li><span class="font-bold text-slate-900">Formulaire d'Identification (Typeform/Tally) :</span> Mise en place d'un formulaire simple en amont pour :
+                                <ul class="list-disc ml-6 mt-1 space-y-1">
+                                    <li>Identifier le consultant initiateur.</li>
+                                    <li>Identifier le client TPE concerné.</li>
+                                    <li>Générer un lien d'audit unique et tracé.</li>
+                                </ul>
+                            </li>
+                            <li><span class="font-bold text-slate-900">Centralisation Initiale :</span> Configuration d'une intégration (via Zapier/Make/n8n) pour que les résultats de l'audit (GPT) tombent automatiquement dans un <span class="text-indigo-600">Google Sheet ou Notion</span> accessible à Damien.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Phase 1 Optimized: Data Foundation -->
+                    <div class="roadmap-card border-l-8 border-yellow-500">
+                        <h3 class="text-xl font-bold text-yellow-800 mb-3 flex items-center gap-2">
+                            <span class="text-3xl">💾</span> Phase 1 - Optimisée (Base de Données)
+                            <span class="ml-auto text-sm font-semibold text-white bg-yellow-500 px-3 py-1 rounded-full">Optionnel / Préparation</span>
+                        </h3>
+                        <p class="text-slate-600 mb-4 font-medium">Objectif : Migrer vers une base de données professionnelle pour anticiper la Phase 2 et garantir la performance.</p>
+                        <ul class="step-list text-sm space-y-3 pl-0 text-slate-700">
+                            <li><span class="font-bold text-slate-900">Stockage :</span> Transition vers <span class="text-indigo-600">Supabase</span> pour anticiper la structure et les requêtes de la Phase 2.</li>
+                            <li><span class="font-bold text-slate-900">Historique :</span> Définir un processus de transfert des données de Google Sheet/Notion vers Supabase pour ne pas perdre l'historique d'audit créé pendant le MVP.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Phase 2 Complete: Full Automation -->
+                    <div class="roadmap-card border-l-8 border-indigo-500">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-3 flex items-center gap-2">
+                            <span class="text-3xl">💫</span> Phase 2 - Complète (Déploiement et Automation)
+                            <span class="ml-auto text-sm font-semibold text-white bg-indigo-500 px-3 py-1 rounded-full">Après succès Phase 1</span>
+                        </h3>
+                        <p class="text-slate-600 mb-4 font-medium">Objectif : Déployer tous les agents, automatiser les processus critiques et améliorer l'efficacité globale.</p>
+                        <ul class="step-list text-sm space-y-3 pl-0 text-slate-700">
+                            <li><span class="font-bold text-slate-900">Agent d'Audit :</span> Amélioration de l'agent unique existant (meilleure qualité de rapport, plus de profondeur).</li>
+                            <li><span class="font-bold text-slate-900">Déploiement Complet :</span> Ajout de l'Agent Assistant TPE et de l'Agent Assistant Consultant pour le support 24/7.</li>
+                            <li><span class="font-bold text-slate-900">Pilotage (Damien) :</span> Création d'un Dashboard central basé sur la BDD Supabase pour le suivi des audits.</li>
+                            <li><span class="font-bold text-slate-900">Outil d'Intégration (n8n) :</span> Mise en place de <span class="text-indigo-600">n8n</span> pour la gestion des workflows et process complets.</li>
+                        </ul>
+                    </div>
+
+                    <!-- VoiceFlow Alternative -->
+                    <div class="bg-indigo-50 p-6 rounded-xl shadow-inner border border-indigo-200">
+                        <h3 class="text-xl font-bold text-indigo-800 mb-3 flex items-center gap-2">
+                            <span class="text-3xl">🎙️</span> Scénario Optionnel : Alternative VoiceFlow
+                        </h3>
+                        <p class="text-slate-600 mb-4">Si l'on souhaite un contrôle plus granulaire sur les flux de conversation (Audit, Questions TPE) :</p>
+                        <ul class="list-disc ml-5 space-y-2 text-sm text-slate-700">
+                            <li>Utilisation de <span class="font-bold text-indigo-600">VoiceFlow</span> (ou un outil de design conversationnel similaire) pour maquetter et déployer les agents.</li>
+                            <li><span class="font-bold">Avantage :</span> Permet de designer visuellement les branches de l'audit et de l'assistance TPE, rendant les mises à jour et les tests plus rapides (approche "Low-Code").</li>
+                            <li><span class="font-bold">Agent Auditeur :</span> Le flow de l'audit pourrait être géré par VoiceFlow pour garantir la séquence et le format des réponses.</li>
+                            <li><span class="font-bold">Intégration :</span> VoiceFlow peut ensuite se connecter aux API GPT (pour le traitement) et à n8n (pour la sauvegarde dans Supabase) via des Webhooks.</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+
         </main>
-        
-        <footer class="mt-12 pt-6 border-t border-slate-200 text-center text-sm text-slate-400">
-            <p>Generated based on report: "Système centralisé d'audit et d'assistance pour Synergies partners"</p>
-        </footer>
 
     </div>
 
@@ -503,7 +590,8 @@
                 auditor: 0,
                 consultantAssistant: 0,
                 tpeAssistant: 0
-            }
+            },
+            monthlyTotal: 0,
         };
 
         // --- Data Constants (from Report) ---
@@ -560,6 +648,9 @@
         const dispPhaseLabel = document.getElementById('phase-label');
         const breakdownTitle = document.getElementById('breakdown-title');
         const breakdownSubtitle = document.getElementById('breakdown-subtitle');
+        const dispCostTPE = document.getElementById('res-cost-tpe');
+        const dispCostConsultant = document.getElementById('res-cost-consultant');
+        const phase1ValueCard = document.getElementById('phase1-value-card');
 
 
         // --- Charts Instances ---
@@ -608,26 +699,39 @@
                 // Phase 2: All 3 agents active
                 state.costs.consultantAssistant = calculateCost(totalConsultantQueries, 'consultant', modelPrices);
                 state.costs.tpeAssistant = calculateCost(totalTpeQueries, 'tpe', modelPrices);
+                
                 dispPhaseLabel.innerText = 'Phase 2';
                 breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 2 - Système Complet)';
                 breakdownSubtitle.innerText = "L'Assistant Consultant représente la majorité des coûts (~85%) dû à la richesse des analyses et de la préparation.";
+                phase1ValueCard.classList.remove('hidden'); // Show card
             } else {
                 // Phase 1: Only Auditor active
                 state.costs.consultantAssistant = 0;
                 state.costs.tpeAssistant = 0;
+                
                 dispPhaseLabel.innerText = 'Phase 1';
                 breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 1 - Audit Optimisé)';
                 breakdownSubtitle.innerText = "L'Auditeur TPE est le seul coût de la Phase 1. Il est nécessaire pour sécuriser l'acquisition et la centralisation des données.";
+                phase1ValueCard.classList.remove('hidden'); // Show card
             }
 
             const totalYearly = state.costs.auditor + state.costs.consultantAssistant + state.costs.tpeAssistant;
             const totalMonthly = totalYearly / 12;
+            state.monthlyTotal = totalMonthly;
+
 
             // Update DOM Display (Rounded to nearest $ - conversion not applied)
             dispYearly.innerText = `~${Math.round(totalYearly).toLocaleString('fr-FR')} $`;
             dispMonthly.innerText = `~${Math.round(totalMonthly).toLocaleString('fr-FR')} $`;
             
-            // Rec budget (x2 margin)
+            // Unit Costs
+            const costPerTPE = state.clients > 0 ? totalMonthly / state.clients : 0;
+            const costPerConsultant = state.consultants > 0 ? totalMonthly / state.consultants : 0;
+            
+            dispCostTPE.innerText = `${costPerTPE.toFixed(2).toLocaleString('fr-FR')} $`;
+            dispCostConsultant.innerText = `${costPerConsultant.toFixed(2).toLocaleString('fr-FR')} $`;
+
+            // Rec budget (x2.2 margin)
             const recLow = Math.round(totalMonthly * 2); 
             const recHigh = Math.round(totalMonthly * 2.5);
             dispBudget.innerText = `${recLow.toLocaleString('fr-FR')} - ${recHigh.toLocaleString('fr-FR')} $/mois`;
@@ -753,6 +857,7 @@
 
             // Initial Calc
             updateSimulation();
+            switchTab('actions'); // Start on the actions tab to show the roadmap immediately
         });
 
     </script>
