@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synergies Partners - Système Centralisé IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Max width to prevent excessive stretching */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        /* Custom Scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af; 
+        }
+
+        /* Smooth transitions */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4F46E5;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Professional. Background: Slate-50/White. Primary: Indigo-600. Secondary: Slate-600. Accents: Emerald (Success), Rose (Alert). -->
+    <!-- Application Structure Plan: Dashboard-style SPA. 
+         1. Header: Meta-data and global summary.
+         2. Navigation: Tabs for logical progression (Context -> Solution/Architecture -> Deep Dive Agents -> Financial Impact).
+         3. 'Context' Tab: Interactive comparison cards (Before/Now/Future) to visualize the problem.
+         4. 'Architecture' Tab: Interactive Flow diagram using HTML/CSS Grid to show the 3 levels and data flow.
+         5. 'Agents' Tab: Detailed cards for the 3 agents with 'Simulation' mockups to show utility.
+         6. 'Financials' Tab: Dynamic calculator allowing user to adjust consultant/client numbers and see API cost impact via Chart.js, now with model selection and phase breakdown.
+         Reasoning: Allows linear reading (Problem -> Solution -> Cost) or non-linear exploration. Prioritizes understanding complex flows and abstract costs visually. -->
+    <!-- Visualization & Content Choices: 
+         1. Context: Comparison Cards (HTML/CSS) -> Goal: Inform/Contrast. Justification: Text alone is dry; side-by-side reveals the 'pain' vs 'gain'.
+         2. Architecture: CSS Grid Layout -> Goal: Organize/Explain. Justification: Shows hierarchy (Damien -> Consultants -> Clients) clearly without static images.
+         3. Agents: Feature Lists & Mock Chat UI -> Goal: Inform/Engage. Justification: Shows *how* it works, not just *what* it is.
+         4. Financials: Interactive Line & Bar Charts (Chart.js) -> Goal: Analyze/Project. Justification: Static tables don't allow "what-if" scenarios. Real-time calculation builds confidence in the budget. Enhanced with model choice and phase breakdown for clear chiffrage.
+         Library: Chart.js for canvas rendering. No SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans leading-relaxed selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- App Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen flex flex-col">
+
+        <!-- Header -->
+        <header class="mb-8 border-b border-slate-200 pb-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Système Centralisé d'Audit IA</h1>
+                    <p class="text-slate-500 mt-2 text-lg">Synergies Partners • Client: Damien VALLI • 28 Nov 2025</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border border-slate-100 max-w-md">
+                    <p class="text-sm font-semibold text-indigo-600 uppercase tracking-wider mb-1">Recommandation Stratégique</p>
+                    <p class="text-sm text-slate-600">Une plateforme à 3 niveaux intégrant 3 agents IA spécialisés pour sécuriser les données, autonomiser les consultants et servir les TPE 24/7.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="mb-8 sticky top-0 z-50 bg-slate-50/95 backdrop-blur py-2 border-b border-slate-200">
+            <div class="flex space-x-1 md:space-x-4 overflow-x-auto pb-2 md:pb-0 no-scrollbar" id="nav-tabs">
+                <button onclick="switchTab('context')" id="tab-context" class="tab-btn px-4 py-2 rounded-md text-sm font-medium transition-colors bg-indigo-600 text-white shadow-md">Contexte & Enjeux</button>
+                <button onclick="switchTab('architecture')" id="tab-architecture" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Architecture Cible</button>
+                <button onclick="switchTab('agents')" id="tab-agents" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Les 3 Agents IA</button>
+                <button onclick="switchTab('finance')" id="tab-finance" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-slate-600 hover:bg-slate-200 transition-colors">Simulation Financière</button>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow">
+
+            <!-- TAB 1: CONTEXTE -->
+            <section id="context" class="tab-content active">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4">Diagnostic de la Situation</h2>
+                    <p class="text-slate-600 mb-6 max-w-3xl">
+                        Cette section analyse l'évolution de l'organisation. Nous passons d'un modèle historique centralisé (goulot d'étranglement) à une situation actuelle risquée (perte de données), pour viser une solution hybride optimale.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Before -->
+                        <div class="p-6 bg-slate-50 rounded-lg border border-slate-200 opacity-70 hover:opacity-100 transition-opacity">
+                            <div class="text-center mb-4 text-3xl">🕰️</div>
+                            <h3 class="text-lg font-bold text-slate-700 mb-2 text-center">Avant</h3>
+                            <div class="text-sm font-semibold text-center text-slate-500 mb-4">Centralisation Excessive</div>
+                            <ul class="space-y-2 text-sm text-slate-600">
+                                <li class="flex items-start"><span class="mr-2 text-slate-400">►</span> Damien reçoit toutes les demandes.</li>
+                                <li class="flex items-start"><span class="mr-2 text-slate-400">►</span> Contrôle total mais saturation immédiate.</li>
+                                <li class="flex items-start"><span class="mr-2 text-slate-400">►</span> "Goulot d'étranglement".</li>
+                            </ul>
+                        </div>
+
+                        <!-- Current -->
+                        <div class="p-6 bg-rose-50 rounded-lg border border-rose-100 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded-bl">PROBLÈME</div>
+                            <div class="text-center mb-4 text-3xl">⚠️</div>
+                            <h3 class="text-lg font-bold text-rose-800 mb-2 text-center">Aujourd'hui</h3>
+                            <div class="text-sm font-semibold text-center text-rose-600 mb-4">Décentralisation Chaotique</div>
+                            <ul class="space-y-2 text-sm text-rose-800">
+                                <li class="flex items-start"><span class="mr-2">❌</span> Consultants utilisent GPT en autonomie.</li>
+                                <li class="flex items-start"><span class="mr-2">❌</span> Perte totale de visibilité pour Damien.</li>
+                                <li class="flex items-start"><span class="mr-2">❌</span> Données stratégiques non capturées.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Target -->
+                        <div class="p-6 bg-emerald-50 rounded-lg border border-emerald-100 ring-1 ring-emerald-500 shadow-md transform scale-105 md:scale-100 lg:scale-105 transition-transform">
+                            <div class="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded-bl">CIBLE</div>
+                            <div class="text-center mb-4 text-3xl">🎯</div>
+                            <h3 class="text-lg font-bold text-emerald-800 mb-2 text-center">Solution Proposée</h3>
+                            <div class="text-sm font-semibold text-center text-emerald-600 mb-4">Autonomie Supervisée</div>
+                            <ul class="space-y-2 text-sm text-emerald-800">
+                                <li class="flex items-start"><span class="mr-2">✅</span> Base de Données Centrale unique.</li>
+                                <li class="flex items-start"><span class="mr-2">✅</span> Consultants autonomes avec outils IA dédiés.</li>
+                                <li class="flex items-start"><span class="mr-2">✅</span> Damien pilote via Dashboard global.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ARCHITECTURE -->
+            <section id="architecture" class="tab-content">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4">Architecture du Système</h2>
+                    <p class="text-slate-600 mb-8 max-w-3xl">
+                        La solution repose sur une structure hiérarchique à 3 niveaux. Toutes les interactions (Audits, Questions Consultants, Support TPE) remontent vers une Base de Données Centrale, alimentant le pilotage stratégique.
+                    </p>
+
+                    <!-- Interactive Architecture Diagram -->
+                    <div class="relative max-w-4xl mx-auto space-y-4">
+                        
+                        <!-- Level 1: Damien -->
+                        <div class="flex justify-center">
+                            <div class="w-full md:w-2/3 bg-slate-800 text-white rounded-xl p-6 shadow-lg text-center relative z-10">
+                                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-indigo-500 px-3 py-1 rounded-full text-xs font-bold tracking-wider">NIVEAU 1 : ADMIN</div>
+                                <h3 class="font-bold text-xl mb-2">Damien (Supervision)</h3>
+                                <p class="text-slate-300 text-sm mb-4">Vue complète • Dashboard Analytics • Configuration</p>
+                                <div class="grid grid-cols-2 gap-4 text-xs text-left bg-slate-700 p-3 rounded">
+                                    <div>📊 KPIs en temps réel</div>
+                                    <div>📥 Export données réseau</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Connector -->
+                        <div class="flex justify-center h-8">
+                            <div class="w-1 bg-slate-300"></div>
+                        </div>
+
+                        <!-- Central DB -->
+                        <div class="flex justify-center">
+                            <div class="w-48 bg-indigo-100 border-2 border-indigo-500 text-indigo-900 rounded-full py-3 px-6 text-center font-bold shadow-sm z-10 flex items-center justify-center gap-2">
+                                🗄️ BDD Centrale
+                            </div>
+                        </div>
+
+                        <!-- Connector -->
+                        <div class="flex justify-center h-8">
+                            <div class="w-1 bg-slate-300"></div>
+                        </div>
+
+                        <!-- Level 2: Consultants -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+                            <!-- Line connector horizontal -->
+                            <div class="hidden md:block absolute top-0 left-1/4 right-1/4 h-1 bg-slate-300 -translate-y-full"></div>
+                            
+                            <!-- Consultant A -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="text-xs font-bold text-slate-400 mb-1 uppercase">Niveau 2 : Intermédiaires</div>
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="text-2xl">👨‍💼</span>
+                                    <h3 class="font-bold text-slate-800">Consultant A</h3>
+                                </div>
+                                <div class="bg-indigo-50 p-3 rounded mb-2 border border-indigo-100">
+                                    <div class="text-xs font-bold text-indigo-700">🤖 Agent Audit</div>
+                                </div>
+                                <div class="bg-indigo-50 p-3 rounded border border-indigo-100">
+                                    <div class="text-xs font-bold text-indigo-700">🧠 Assistant Consultant</div>
+                                </div>
+                            </div>
+
+                            <!-- Consultant B -->
+                            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
+                                <div class="text-xs font-bold text-slate-400 mb-1 uppercase">Niveau 2 : Intermédiaires</div>
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="text-2xl">👩‍💼</span>
+                                    <h3 class="font-bold text-slate-800">Consultant B</h3>
+                                </div>
+                                <p class="text-xs text-slate-500 italic mb-2">Accès restreint à son propre portefeuille client.</p>
+                                <div class="flex gap-2">
+                                    <span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs">Portefeuille</span>
+                                    <span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs">Outils IA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Connector -->
+                        <div class="flex justify-center h-8">
+                            <!-- Visual connector implicit by proximity -->
+                        </div>
+
+                        <!-- Level 3: TPEs -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                                <div class="text-xl mb-1">🏢</div>
+                                <div class="text-xs font-bold text-slate-700">TPE #1</div>
+                                <div class="text-[10px] text-slate-500 mt-1">💬 Assistant 24/7</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                                <div class="text-xl mb-1">🏭</div>
+                                <div class="text-xs font-bold text-slate-700">TPE #2</div>
+                                <div class="text-[10px] text-slate-500 mt-1">💬 Assistant 24/7</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                                <div class="text-xl mb-1">🏪</div>
+                                <div class="text-xs font-bold text-slate-700">TPE #3</div>
+                                <div class="text-[10px] text-slate-500 mt-1">💬 Assistant 24/7</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-center">
+                                <div class="text-xl mb-1">🍽️</div>
+                                <div class="text-xs font-bold text-slate-700">TPE #4</div>
+                                <div class="text-[10px] text-slate-500 mt-1">💬 Assistant 24/7</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: AGENTS -->
+            <section id="agents" class="tab-content">
+                <div class="grid grid-cols-1 lg:col-span-3 gap-8">
+                    
+                    <!-- Intro -->
+                    <div class="lg:col-span-3 mb-4">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-2">Les 3 Agents Spécialisés</h2>
+                        <p class="text-slate-600">Chaque agent a une fonction précise, un public cible, et des droits d'accès spécifiques. Explorez leurs capacités ci-dessous.</p>
+                        <div class="bg-indigo-50 border-l-4 border-indigo-500 text-indigo-700 p-4 rounded-lg mt-4 text-sm">
+                            <p class="font-bold">Découpage Phase 1 / Phase 2 :</p>
+                            <p><strong>Phase 1 (Audit) :</strong> Mise en place de l'Agent Auditeur TPE seulement. Objectif : Standardiser la collecte et centraliser les données.</p>
+                            <p><strong>Phase 2 (Complet) :</strong> Ajout de l'Assistant Consultant et de l'Assistant TPE. Objectif : Améliorer l'efficacité interne et l'engagement client.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Agent 1: Audit (Phase 1) -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-full ring-2 ring-emerald-500">
+                            <div class="p-6 border-b border-slate-100 bg-emerald-50 rounded-t-xl">
+                                <div class="absolute top-0 right-0 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-bl">PHASE 1</div>
+                                <div class="text-3xl mb-3">📊</div>
+                                <h3 class="text-xl font-bold text-emerald-900">1. L'Auditeur TPE</h3>
+                                <p class="text-sm text-emerald-700 font-medium">Standardisation & Capture</p>
+                            </div>
+                            <div class="p-6 flex-grow">
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-emerald-500 mr-2">✓</span> Questions structurées adaptatives</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-emerald-500 mr-2">✓</span> Analyse sectorielle immédiate</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-emerald-500 mr-2">✓</span> Génération rapport standardisé</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-emerald-500 mr-2">✓</span> Sauvegarde automatique en BDD</li>
+                                </ul>
+                                <div class="bg-slate-100 p-4 rounded-lg text-xs font-mono text-slate-600">
+                                    <div class="mb-2 font-bold text-slate-400">PROCESSUS:</div>
+                                    1. TPE répond aux questions<br>
+                                    2. IA analyse contexte<br>
+                                    3. Rapport généré + Notif Consultant
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Agent 2: Consultant Assistant (Phase 2) -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-full ring-2 ring-indigo-500">
+                            <div class="p-6 border-b border-slate-100 bg-indigo-50 rounded-t-xl">
+                                <div class="absolute top-0 right-0 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-bl">PHASE 2</div>
+                                <div class="text-3xl mb-3">🧠</div>
+                                <h3 class="text-xl font-bold text-indigo-900">2. Assistant Consultant</h3>
+                                <p class="text-sm text-indigo-700 font-medium">Efficacité & Support</p>
+                            </div>
+                            <div class="p-6 flex-grow">
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-indigo-500 mr-2">✓</span> Préparation des RDV (Briefings)</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-indigo-500 mr-2">✓</span> Suggestions d'actions post-audit</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-indigo-500 mr-2">✓</span> Veille sectorielle & Benchmarks</li>
+                                </ul>
+                                
+                                <!-- Mock Chat -->
+                                <div class="bg-slate-100 border border-slate-200 rounded-lg p-3 space-y-3">
+                                    <div class="flex gap-2">
+                                        <div class="w-6 h-6 rounded-full bg-slate-300 flex-shrink-0"></div>
+                                        <div class="bg-white p-2 rounded-r-lg rounded-bl-lg text-xs shadow-sm text-slate-700">
+                                            J'ai RDV avec un fleuriste qui a des soucis de tréso. Prépare le brief.
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 flex-row-reverse">
+                                        <div class="w-6 h-6 rounded-full bg-indigo-600 flex-shrink-0"></div>
+                                        <div class="bg-indigo-600 p-2 rounded-l-lg rounded-br-lg text-xs shadow-sm text-white">
+                                            Voici le résumé de son dernier audit, 3 solutions recommandées...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Agent 3: TPE Assistant (Phase 2) -->
+                        <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col h-full ring-2 ring-indigo-500">
+                            <div class="p-6 border-b border-slate-100 bg-indigo-50 rounded-t-xl">
+                                <div class="absolute top-0 right-0 bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-bl">PHASE 2</div>
+                                <div class="text-3xl mb-3">💬</div>
+                                <h3 class="text-xl font-bold text-indigo-900">3. Assistant TPE</h3>
+                                <p class="text-sm text-indigo-700 font-medium">Support 24/7 & Fidélisation</p>
+                            </div>
+                            <div class="p-6 flex-grow">
+                                <ul class="space-y-3 mb-6">
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-indigo-500 mr-2">✓</span> Réponses business courantes</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-indigo-500 mr-2">✓</span> Calculs simples (marges, promo)</li>
+                                    <li class="flex items-start text-sm text-slate-600"><span class="text-indigo-500 mr-2">✓</span> Escalade auto vers consultant</li>
+                                </ul>
+                                <!-- Mock Chat -->
+                                <div class="bg-slate-100 border border-slate-200 rounded-lg p-3 space-y-3">
+                                    <div class="flex gap-2">
+                                        <div class="w-6 h-6 rounded-full bg-slate-300 flex-shrink-0"></div>
+                                        <div class="bg-white p-2 rounded-r-lg rounded-bl-lg text-xs shadow-sm text-slate-700">
+                                            Je veux faire une promo -20%. C'est risqué ?
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 flex-row-reverse">
+                                        <div class="w-6 h-6 rounded-full bg-indigo-600 flex-shrink-0"></div>
+                                        <div class="bg-indigo-600 p-2 rounded-l-lg rounded-br-lg text-xs shadow-sm text-white">
+                                            D'après votre marge actuelle, c'est acceptable si le volume augmente de 15%...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: FINANCE -->
+            <section id="finance" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Controls -->
+                    <div class="lg:col-span-4 space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <h2 class="text-xl font-bold text-slate-900 mb-4">Paramètres de Simulation</h2>
+                            <p class="text-sm text-slate-500 mb-6">Ajustez les curseurs et le modèle pour estimer les coûts API mensuels et annuels.</p>
+                            
+                            <!-- Phase Selector -->
+                            <div class="mb-6 border-b pb-4">
+                                <label for="phase-selector" class="block text-sm font-medium text-slate-700 mb-2">
+                                    Sélectionner la Phase de Chiffrage
+                                </label>
+                                <select id="phase-selector" class="w-full text-sm border-slate-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" onchange="updateSimulation()">
+                                    <option value="phase1">Phase 1 : Audit Optimisé (Agent Auditeur)</option>
+                                    <option value="phase2">Phase 2 : Système Complet (3 Agents)</option>
+                                </select>
+                            </div>
+
+                            <!-- Model Selector -->
+                            <div class="mb-6">
+                                <label for="model-selector" class="block text-sm font-medium text-slate-700 mb-2">
+                                    Modèle d'Intelligence Artificielle
+                                </label>
+                                <select id="model-selector" class="w-full text-sm border-slate-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" onchange="updateSimulation()">
+                                    <option value="gpt4o">GPT-4o (OpenAI)</option>
+                                    <option value="claude3opus">Claude 3 Opus (Anthropic)</option>
+                                    <option value="gemini25pro">Gemini 2.5 Pro (Google)</option>
+                                </select>
+                            </div>
+
+                            <!-- Slider 1: Consultants -->
+                            <div class="mb-6">
+                                <label class="flex justify-between text-sm font-medium text-slate-700 mb-2">
+                                    Nombre de Consultants
+                                    <span class="text-indigo-600" id="val-consultants">200</span>
+                                </label>
+                                <input type="range" min="50" max="500" step="10" value="200" id="slider-consultants" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer slider-thumb" oninput="updateSimulation()">
+                            </div>
+
+                            <!-- Clients Display (Automatic) -->
+                            <div class="mb-6">
+                                <label class="flex justify-between text-sm font-medium text-slate-700 mb-2">
+                                    Clients TPE (Ratio 1:3)
+                                    <span class="text-emerald-600 font-bold" id="val-clients">600</span>
+                                </label>
+                                <div class="w-full h-2 bg-emerald-100 rounded-lg"></div>
+                            </div>
+
+                            <!-- Intensity Toggle -->
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                <span class="text-sm font-medium text-slate-700">Intensité d'usage</span>
+                                <select id="usage-intensity" class="text-sm border-slate-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" onchange="updateSimulation()">
+                                    <option value="low">Modérée</option>
+                                    <option value="high">Intensive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Key Metrics Result -->
+                        <div class="bg-indigo-900 text-white p-6 rounded-xl shadow-lg">
+                            <h3 class="text-lg font-bold mb-4 border-b border-indigo-700 pb-2">Estimation Coût API (<span id="phase-label">Phase 1</span>)</h3>
+                            
+                            <div class="flex justify-between items-end mb-2">
+                                <span class="text-indigo-200 text-sm">Coût Mensuel</span>
+                                <span class="text-3xl font-bold" id="res-monthly">45 $</span>
+                            </div>
+                            <div class="flex justify-between items-end mb-6">
+                                <span class="text-indigo-200 text-sm">Coût Annuel</span>
+                                <span class="text-xl font-semibold" id="res-yearly">550 $</span>
+                            </div>
+
+                            <div class="bg-indigo-800/50 p-3 rounded text-xs text-indigo-200">
+                                <p class="mb-1">Budget Recommandé (Marge x2) :</p>
+                                <p class="font-bold text-white text-base" id="res-budget">100 - 240 $/mois</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="lg:col-span-8 space-y-6">
+                        
+                        <!-- Main Bar Chart -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4" id="breakdown-title">Répartition des Coûts par Agent (Phase 1)</h3>
+                            <div class="chart-container">
+                                <canvas id="costBreakdownChart"></canvas>
+                            </div>
+                            <p class="text-xs text-center text-slate-400 mt-2" id="breakdown-subtitle">L'Auditeur est le seul coût de la Phase 1. Il sécurise l'acquisition de données.</p>
+                        </div>
+
+                        <!-- Evolution Line Chart -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4">Projection Évolution (30 mois)</h3>
+                            <div class="chart-container">
+                                <canvas id="evolutionChart"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <footer class="mt-12 pt-6 border-t border-slate-200 text-center text-sm text-slate-400">
+            <p>Generated based on report: "Système centralisé d'audit et d'assistance pour Synergies partners"</p>
+        </footer>
+
+    </div>
+
+    <!-- Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            consultants: 200,
+            clients: 600, // Now calculated
+            intensity: 'low',
+            model: 'gpt4o',
+            phase: 'phase1', // New state variable
+            costs: {
+                auditor: 0,
+                consultantAssistant: 0,
+                tpeAssistant: 0
+            }
+        };
+
+        // --- Data Constants (from Report) ---
+        // Tokens per interaction type (Input/Output)
+        const TOKENS = {
+            audit: { in: 2000, out: 3000 },
+            consultant: { in: 500, out: 800 },
+            tpe: { in: 300, out: 500 }
+        };
+
+        // Prices per Million Tokens (Input / Output) - Real 2024/2025 prices in USD
+        const MODEL_PRICES = {
+            gpt4o: {
+                name: 'GPT-4o',
+                in: 5.00,  // $5/M
+                out: 15.00 // $15/M
+            },
+            claude3opus: {
+                name: 'Claude 3 Opus',
+                in: 15.00,  // $15/M
+                out: 75.00  // $75/M (Expensive, high-end)
+            },
+            gemini25pro: {
+                name: 'Gemini 2.5 Pro',
+                in: 3.50,   // $3.5/M
+                out: 7.00   // $7/M
+            }
+        };
+
+        // Usage per entity per year
+        const USAGE_RATES = {
+            low: {
+                auditorPerClient: 2, // Audits per client per year
+                consultantQueries: 300, // Queries per consultant per year
+                tpeQueries: 25 // Queries per client per year
+            },
+            high: {
+                auditorPerClient: 3, 
+                consultantQueries: 600, 
+                tpeQueries: 50 
+            }
+        };
+
+        // --- DOM Elements ---
+        const sliderConsultants = document.getElementById('slider-consultants');
+        const selectPhase = document.getElementById('phase-selector'); // New selector
+        const selectModel = document.getElementById('model-selector');
+        const selectIntensity = document.getElementById('usage-intensity');
+        const labelConsultants = document.getElementById('val-consultants');
+        const labelClients = document.getElementById('val-clients');
+        const dispMonthly = document.getElementById('res-monthly');
+        const dispYearly = document.getElementById('res-yearly');
+        const dispBudget = document.getElementById('res-budget');
+        const dispPhaseLabel = document.getElementById('phase-label');
+        const breakdownTitle = document.getElementById('breakdown-title');
+        const breakdownSubtitle = document.getElementById('breakdown-subtitle');
+
+
+        // --- Charts Instances ---
+        let breakdownChartInstance = null;
+        let evolutionChartInstance = null;
+
+        // --- Functions ---
+
+        function calculateCost(interactions, typeKey, modelPrices) {
+            const tIn = interactions * TOKENS[typeKey].in;
+            const tOut = interactions * TOKENS[typeKey].out;
+            
+            const costIn = (tIn / 1000000) * modelPrices.in;
+            const costOut = (tOut / 1000000) * modelPrices.out;
+            
+            return costIn + costOut;
+        }
+
+        function updateSimulation() {
+            // Get inputs
+            state.consultants = parseInt(sliderConsultants.value);
+            state.clients = state.consultants * 3; // Enforce 1:3 ratio
+            state.intensity = selectIntensity.value;
+            state.model = selectModel.value;
+            state.phase = selectPhase.value; // Get selected phase
+
+            // Get selected model prices
+            const modelPrices = MODEL_PRICES[state.model];
+
+            // Update Labels
+            labelConsultants.innerText = state.consultants;
+            labelClients.innerText = state.clients;
+
+            // Get Usage Rates
+            const rates = USAGE_RATES[state.intensity];
+
+            // Calculate Volume (Annual)
+            const totalAudits = state.clients * rates.auditorPerClient;
+            const totalConsultantQueries = state.consultants * rates.consultantQueries;
+            const totalTpeQueries = state.clients * rates.tpeQueries;
+
+            // Calculate Costs (Annual)
+            state.costs.auditor = calculateCost(totalAudits, 'audit', modelPrices);
+            
+            if (state.phase === 'phase2') {
+                // Phase 2: All 3 agents active
+                state.costs.consultantAssistant = calculateCost(totalConsultantQueries, 'consultant', modelPrices);
+                state.costs.tpeAssistant = calculateCost(totalTpeQueries, 'tpe', modelPrices);
+                dispPhaseLabel.innerText = 'Phase 2';
+                breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 2 - Système Complet)';
+                breakdownSubtitle.innerText = "L'Assistant Consultant représente la majorité des coûts (~85%) dû à la richesse des analyses et de la préparation.";
+            } else {
+                // Phase 1: Only Auditor active
+                state.costs.consultantAssistant = 0;
+                state.costs.tpeAssistant = 0;
+                dispPhaseLabel.innerText = 'Phase 1';
+                breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 1 - Audit Optimisé)';
+                breakdownSubtitle.innerText = "L'Auditeur TPE est le seul coût de la Phase 1. Il est nécessaire pour sécuriser l'acquisition et la centralisation des données.";
+            }
+
+            const totalYearly = state.costs.auditor + state.costs.consultantAssistant + state.costs.tpeAssistant;
+            const totalMonthly = totalYearly / 12;
+
+            // Update DOM Display (Rounded to nearest $ - conversion not applied)
+            dispYearly.innerText = `~${Math.round(totalYearly).toLocaleString('fr-FR')} $`;
+            dispMonthly.innerText = `~${Math.round(totalMonthly).toLocaleString('fr-FR')} $`;
+            
+            // Rec budget (x2 margin)
+            const recLow = Math.round(totalMonthly * 2); 
+            const recHigh = Math.round(totalMonthly * 2.5);
+            dispBudget.innerText = `${recLow.toLocaleString('fr-FR')} - ${recHigh.toLocaleString('fr-FR')} $/mois`;
+
+            updateCharts(totalMonthly);
+        }
+
+        function initCharts() {
+            // Breakdown Chart
+            const ctxBreakdown = document.getElementById('costBreakdownChart').getContext('2d');
+            breakdownChartInstance = new Chart(ctxBreakdown, {
+                type: 'bar',
+                data: {
+                    labels: ['Auditeur TPE', 'Assistant Consultant', 'Assistant TPE'],
+                    datasets: [{
+                        label: 'Coût Annuel Estimé ($)',
+                        data: [0, 0, 0],
+                        backgroundColor: ['#10b981', '#4f46e5', '#f97316'], /* Emerald (Audit), Indigo (Consultant), Orange (TPE) */
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: (value) => value.toLocaleString('fr-FR') + ' $' } }
+                    }
+                }
+            });
+
+            // Evolution Chart
+            const ctxEvolution = document.getElementById('evolutionChart').getContext('2d');
+            
+            // Generate labels for 30 months
+            const labels = Array.from({length: 11}, (_, i) => `Mois ${i * 3}`);
+            
+            evolutionChartInstance = new Chart(ctxEvolution, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Coût Mensuel Réel ($)',
+                        data: [],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Budget Max Recommandé',
+                        data: [],
+                        borderColor: '#94a3b8',
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: (value) => value.toLocaleString('fr-FR') + ' $' } }
+                    }
+                }
+            });
+        }
+
+        function updateCharts(monthlyBase) {
+            // Update Breakdown
+            breakdownChartInstance.data.datasets[0].data = [
+                state.costs.auditor, 
+                state.costs.consultantAssistant, 
+                state.costs.tpeAssistant
+            ];
+            breakdownChartInstance.update();
+
+            // Update Evolution (Simulate growth curve)
+            // Curve: Starts low, ramps up as adoption increases
+            const growthCurve = [0.1, 0.2, 0.35, 0.5, 0.7, 0.85, 0.95, 1.0, 1.05, 1.1, 1.15];
+            const dataPoints = growthCurve.map(factor => Math.round(monthlyBase * factor));
+            const safetyLine = dataPoints.map(() => Math.round(monthlyBase * 2.2)); // Safety margin
+
+            evolutionChartInstance.data.datasets[0].data = dataPoints;
+            evolutionChartInstance.data.datasets[1].data = safetyLine;
+            evolutionChartInstance.update();
+        }
+
+        function switchTab(tabId) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                el.classList.add('text-slate-600', 'hover:bg-slate-200');
+            });
+
+            // Show target
+            document.getElementById(tabId).classList.add('active');
+            
+            // Highlight Button
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-200');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+            
+            // Resize charts if tab is finance (Canvas needs to re-measure parent)
+            if (tabId === 'finance' && breakdownChartInstance) {
+                breakdownChartInstance.resize();
+                evolutionChartInstance.resize();
+            }
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            
+            // Listeners
+            sliderConsultants.addEventListener('input', updateSimulation);
+            selectPhase.addEventListener('change', updateSimulation);
+            selectModel.addEventListener('change', updateSimulation);
+            selectIntensity.addEventListener('change', updateSimulation); 
+
+            // Initial Calc
+            updateSimulation();
+        });
+
+    </script>
+</body>
+</html>
