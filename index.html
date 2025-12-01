@@ -473,6 +473,21 @@
                                 <p class="font-bold text-white text-base" id="res-budget">100 - 240 $/mois</p>
                             </div>
                         </div>
+
+                        <!-- Phase 1 Added Value Card. Added 'hidden' class for the logic to fully control visibility. -->
+                        <div id="phase1-value-card" class="bg-emerald-50 text-emerald-900 p-6 rounded-xl shadow-sm border border-emerald-300 hidden">
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                </svg>
+                                Valeur ajoutée de la Phase 1 (Stratégie)
+                            </h3>
+                            <ul class="space-y-2 text-sm">
+                                <li class="flex items-start"><span class="mr-2 font-bold text-emerald-600">►</span> Évite la perte de 100% des données d'audit non-structurées.</li>
+                                <li class="flex items-start"><span class="mr-2 font-bold text-emerald-600">►</span> Garantit la conformité et la centralisation des informations critiques.</li>
+                                <li class="flex items-start"><span class="mr-2 font-bold text-emerald-600">►</span> Le coût est concentré sur la **sécurisation du socle**, non l'optimisation.</li>
+                            </ul>
+                        </div>
                     </div>
 
                     <!-- Charts -->
@@ -551,7 +566,7 @@
                         <ul class="step-list text-sm space-y-3 pl-0 text-slate-700">
                             <li><span class="font-bold text-slate-900">Agent d'Audit :</span> Amélioration de l'agent unique existant (meilleure qualité de rapport, plus de profondeur).</li>
                             <li><span class="font-bold text-slate-900">Déploiement Complet :</span> Ajout de l'Agent Assistant TPE et de l'Agent Assistant Consultant pour le support 24/7.</li>
-                            <li><span class="font-bold text-slate-900">Pilotage (Damien) :</span> Création d'un Dashboard central basé sur la BDD Supabase pour le suivi des audits.</li>
+                            <li><span class="font-bold text-slate-900">Pilotage (Damien) :</span> Création d'un Dashboard central (Notion ou Airtable) basé sur la BDD Supabase pour le suivi des audits.</li>
                             <li><span class="font-bold text-slate-900">Outil d'Intégration (n8n) :</span> Mise en place de <span class="text-indigo-600">n8n</span> pour la gestion des workflows et process complets.</li>
                         </ul>
                     </div>
@@ -574,7 +589,6 @@
             </section>
 
         </main>
-
     </div>
 
     <!-- Logic -->
@@ -650,7 +664,7 @@
         const breakdownSubtitle = document.getElementById('breakdown-subtitle');
         const dispCostTPE = document.getElementById('res-cost-tpe');
         const dispCostConsultant = document.getElementById('res-cost-consultant');
-        const phase1ValueCard = document.getElementById('phase1-value-card');
+        const phase1ValueCard = document.getElementById('phase1-value-card'); // Element that was causing the null error
 
 
         // --- Charts Instances ---
@@ -703,7 +717,10 @@
                 dispPhaseLabel.innerText = 'Phase 2';
                 breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 2 - Système Complet)';
                 breakdownSubtitle.innerText = "L'Assistant Consultant représente la majorité des coûts (~85%) dû à la richesse des analyses et de la préparation.";
-                phase1ValueCard.classList.remove('hidden'); // Show card
+                
+                // FIX: Added null check here (phase1ValueCard)
+                if (phase1ValueCard) phase1ValueCard.classList.remove('hidden'); 
+
             } else {
                 // Phase 1: Only Auditor active
                 state.costs.consultantAssistant = 0;
@@ -712,7 +729,9 @@
                 dispPhaseLabel.innerText = 'Phase 1';
                 breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 1 - Audit Optimisé)';
                 breakdownSubtitle.innerText = "L'Auditeur TPE est le seul coût de la Phase 1. Il est nécessaire pour sécuriser l'acquisition et la centralisation des données.";
-                phase1ValueCard.classList.remove('hidden'); // Show card
+                
+                // FIX: Added null check here (phase1ValueCard)
+                if (phase1ValueCard) phase1ValueCard.classList.remove('hidden'); 
             }
 
             const totalYearly = state.costs.auditor + state.costs.consultantAssistant + state.costs.tpeAssistant;
@@ -850,10 +869,11 @@
             initCharts();
             
             // Listeners
-            sliderConsultants.addEventListener('input', updateSimulation);
-            selectPhase.addEventListener('change', updateSimulation);
-            selectModel.addEventListener('change', updateSimulation);
-            selectIntensity.addEventListener('change', updateSimulation); 
+            // Check if elements exist before adding listeners (extra safety)
+            if (sliderConsultants) sliderConsultants.addEventListener('input', updateSimulation);
+            if (selectPhase) selectPhase.addEventListener('change', updateSimulation);
+            if (selectModel) selectModel.addEventListener('change', updateSimulation);
+            if (selectIntensity) selectIntensity.addEventListener('change', updateSimulation); 
 
             // Initial Calc
             updateSimulation();
