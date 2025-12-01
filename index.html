@@ -695,8 +695,8 @@
             const modelPrices = MODEL_PRICES[state.model];
 
             // Update Labels
-            labelConsultants.innerText = state.consultants;
-            labelClients.innerText = state.clients;
+            if (labelConsultants) labelConsultants.innerText = state.consultants;
+            if (labelClients) labelClients.innerText = state.clients;
 
             // Get Usage Rates
             const rates = USAGE_RATES[state.intensity];
@@ -713,25 +713,25 @@
                 // Phase 2: All 3 agents active
                 state.costs.consultantAssistant = calculateCost(totalConsultantQueries, 'consultant', modelPrices);
                 state.costs.tpeAssistant = calculateCost(totalTpeQueries, 'tpe', modelPrices);
-                
-                dispPhaseLabel.innerText = 'Phase 2';
-                breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 2 - Système Complet)';
-                breakdownSubtitle.innerText = "L'Assistant Consultant représente la majorité des coûts (~85%) dû à la richesse des analyses et de la préparation.";
-                
-                // FIX: Added null check here (phase1ValueCard)
-                if (phase1ValueCard) phase1ValueCard.classList.remove('hidden'); 
+
+                if (dispPhaseLabel) dispPhaseLabel.innerText = 'Phase 2';
+                if (breakdownTitle) breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 2 - Système Complet)';
+                if (breakdownSubtitle) breakdownSubtitle.innerText = "L'Assistant Consultant représente la majorité des coûts (~85%) dû à la richesse des analyses et de la préparation.";
+
+                // Hide the Phase 1 value card in Phase 2
+                if (phase1ValueCard) phase1ValueCard.classList.add('hidden');
 
             } else {
                 // Phase 1: Only Auditor active
                 state.costs.consultantAssistant = 0;
                 state.costs.tpeAssistant = 0;
-                
-                dispPhaseLabel.innerText = 'Phase 1';
-                breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 1 - Audit Optimisé)';
-                breakdownSubtitle.innerText = "L'Auditeur TPE est le seul coût de la Phase 1. Il est nécessaire pour sécuriser l'acquisition et la centralisation des données.";
-                
-                // FIX: Added null check here (phase1ValueCard)
-                if (phase1ValueCard) phase1ValueCard.classList.remove('hidden'); 
+
+                if (dispPhaseLabel) dispPhaseLabel.innerText = 'Phase 1';
+                if (breakdownTitle) breakdownTitle.innerText = 'Répartition des Coûts par Agent (Phase 1 - Audit Optimisé)';
+                if (breakdownSubtitle) breakdownSubtitle.innerText = "L'Auditeur TPE est le seul coût de la Phase 1. Il est nécessaire pour sécuriser l'acquisition et la centralisation des données.";
+
+                // Show the Phase 1 value card in Phase 1
+                if (phase1ValueCard) phase1ValueCard.classList.remove('hidden');
             }
 
             const totalYearly = state.costs.auditor + state.costs.consultantAssistant + state.costs.tpeAssistant;
@@ -740,20 +740,20 @@
 
 
             // Update DOM Display (Rounded to nearest $ - conversion not applied)
-            dispYearly.innerText = `~${Math.round(totalYearly).toLocaleString('fr-FR')} $`;
-            dispMonthly.innerText = `~${Math.round(totalMonthly).toLocaleString('fr-FR')} $`;
-            
+            if (dispYearly) dispYearly.innerText = `~${Math.round(totalYearly).toLocaleString('fr-FR')} $`;
+            if (dispMonthly) dispMonthly.innerText = `~${Math.round(totalMonthly).toLocaleString('fr-FR')} $`;
+
             // Unit Costs
             const costPerTPE = state.clients > 0 ? totalMonthly / state.clients : 0;
             const costPerConsultant = state.consultants > 0 ? totalMonthly / state.consultants : 0;
-            
-            dispCostTPE.innerText = `${costPerTPE.toFixed(2).toLocaleString('fr-FR')} $`;
-            dispCostConsultant.innerText = `${costPerConsultant.toFixed(2).toLocaleString('fr-FR')} $`;
+
+            if (dispCostTPE) dispCostTPE.innerText = `${costPerTPE.toFixed(2).toLocaleString('fr-FR')} $`;
+            if (dispCostConsultant) dispCostConsultant.innerText = `${costPerConsultant.toFixed(2).toLocaleString('fr-FR')} $`;
 
             // Rec budget (x2.2 margin)
-            const recLow = Math.round(totalMonthly * 2); 
+            const recLow = Math.round(totalMonthly * 2);
             const recHigh = Math.round(totalMonthly * 2.5);
-            dispBudget.innerText = `${recLow.toLocaleString('fr-FR')} - ${recHigh.toLocaleString('fr-FR')} $/mois`;
+            if (dispBudget) dispBudget.innerText = `${recLow.toLocaleString('fr-FR')} - ${recHigh.toLocaleString('fr-FR')} $/mois`;
 
             updateCharts(totalMonthly);
         }
@@ -850,13 +850,16 @@
             });
 
             // Show target
-            document.getElementById(tabId).classList.add('active');
-            
+            const targetTab = document.getElementById(tabId);
+            if (targetTab) targetTab.classList.add('active');
+
             // Highlight Button
             const activeBtn = document.getElementById(`tab-${tabId}`);
-            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-200');
-            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
-            
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-200');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+            }
+
             // Resize charts if tab is finance (Canvas needs to re-measure parent)
             if (tabId === 'finance' && breakdownChartInstance) {
                 breakdownChartInstance.resize();
